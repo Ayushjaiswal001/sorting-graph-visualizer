@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorting & Graph Algorithm Visualizer</title>
+    <meta name="description" content="An interactive algorithm visualizer implementing Bubble Sort, Selection Sort, Merge Sort, Quick Sort, and DFS Topological Sort with performance comparison and cycle detection.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS RESET & DESIGN SYSTEM */
+        :root {
+            /* Theme Colors */
+            --bg-base: #090d16;
+            --bg-surface: rgba(17, 24, 39, 0.75);
+            --bg-surface-solid: #111827;
+            --border-glow: rgba(99, 102, 241, 0.15);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            /* Accent & Highlight Colors */
+            --accent: #6366f1; /* Indigo */
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --accent-success: #10b981; /* Emerald Green - Sorted */
+            --accent-success-glow: rgba(16, 185, 129, 0.2);
+            --accent-warning: #f59e0b; /* Yellow - Comparing/Grey */
+            --accent-warning-glow: rgba(245, 158, 11, 0.2);
+            --accent-pink: #ec4899; /* Pink - Swapping */
+            --accent-pink-glow: rgba(236, 72, 153, 0.2);
+            --accent-orange: #f97316; /* Orange - Pivot */
+            --accent-orange-glow: rgba(249, 115, 22, 0.2);
+            --accent-danger: #ef4444; /* Red - Cycle/Error */
+            --accent-danger-glow: rgba(239, 68, 68, 0.2);
+
+            /* Shadows & Blur */
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            --glass-blur: blur(16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-logo-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-logo-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), #ec4899);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .header-title-group h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title-group p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* BUTTONS */
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--accent-danger);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-outline-indigo {
+            border-color: rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+        }
+
+        .btn-outline-indigo:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--accent);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            background: rgba(255, 255, 255, 0.02) !important;
+            border-color: var(--border-color) !important;
+            box-shadow: none !important;
+            color: var(--text-muted) !important;
+        }
+
+        /* MAIN APP CONTAINER */
+        .app-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        aside {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-label-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .input-label-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .input-label-group label span {
+            color: var(--accent);
+        }
+
+        /* SELECT CUSTOM */
+        select {
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.6rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        /* SLIDERS */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-glow);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* TOGGLES / CHECKBOX */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+
+        .toggle-checkbox {
+            position: relative;
+            width: 2.25rem;
+            height: 1.25rem;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-checkbox:checked {
+            background: var(--accent);
+        }
+
+        .toggle-checkbox::before {
+            content: '';
+            position: absolute;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: white;
+            top: 0.125rem;
+            left: 0.125rem;
+            transition: transform 0.2s;
+        }
+
+        .toggle-checkbox:checked::before {
+            transform: translateX(1rem);
+        }
+
+        /* VIEWPORT AREA */
+        main {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: rgba(5, 7, 12, 0.2);
+        }
+
+        /* TABS NAV */
+        .mode-nav {
+            display: flex;
+            background: rgba(15, 23, 42, 0.4);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 1.5rem;
+            gap: 1rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 1rem 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 -2px 10px var(--accent-glow);
+            border-radius: 1px;
+        }
+
+        /* CANVAS AREA */
+        .canvas-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            overflow-y: auto;
+            position: relative;
+            gap: 1rem;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            gap: 1rem;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* BAR CHART CONTAINER */
+        .bars-viewport {
+            flex-grow: 1;
+            min-height: 350px;
+            max-height: 500px;
+            background: rgba(17, 24, 39, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .bar {
+            background: linear-gradient(180deg, var(--accent) 0%, rgba(99, 102, 241, 0.5) 100%);
+            border-radius: 4px 4px 0 0;
+            flex-grow: 1;
+            transition: height 0.1s ease, background-color 0.1s ease;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        /* BAR VALUES LABEL */
+        .bar-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.35rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            pointer-events: none;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+        }
+
+        /* Highlight States for Bars */
+        .bar.comparing {
+            background: linear-gradient(180deg, var(--accent-warning) 0%, rgba(245, 158, 11, 0.4) 100%) !important;
+            box-shadow: 0 0 12px var(--accent-warning-glow);
+        }
+
+        .bar.swapping {
+            background: linear-gradient(180deg, var(--accent-pink) 0%, rgba(236, 72, 153, 0.4) 100%) !important;
+            box-shadow: 0 0 12px var(--accent-pink-glow);
+        }
+
+        .bar.pivot {
+            background: linear-gradient(180deg, var(--accent-orange) 0%, rgba(249, 115, 22, 0.4) 100%) !important;
+            box-shadow: 0 0 12px var(--accent-orange-glow);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(180deg, var(--accent-success) 0%, rgba(16, 185, 129, 0.4) 100%) !important;
+            box-shadow: 0 0 8px var(--accent-success-glow);
+        }
+
+        /* GRAPH VIEWPORT */
+        .graph-viewport {
+            flex-grow: 1;
+            min-height: 400px;
+            background: rgba(17, 24, 39, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #topo-svg {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            user-select: none;
+        }
+
+        /* SVG Node & Edge styling */
+        .node-circle {
+            fill: #1e293b;
+            stroke: #475569;
+            stroke-width: 2.5;
+            transition: all 0.3s ease;
+        }
+
+        .node-text {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            fill: var(--text-primary);
+            font-size: 14px;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        .edge-path {
+            fill: none;
+            stroke: #475569;
+            stroke-width: 2.5;
+            transition: all 0.3s ease;
+        }
+
+        /* Node States */
+        .node-circle.state-white {
+            stroke: #64748b;
+            fill: #1e293b;
+        }
+
+        .node-circle.state-grey {
+            stroke: var(--accent-warning);
+            fill: #272115;
+            filter: drop-shadow(0 0 6px var(--accent-warning-glow));
+            animation: pulse-border 1.5s infinite;
+        }
+
+        .node-circle.state-black {
+            stroke: var(--accent-success);
+            fill: #142823;
+            filter: drop-shadow(0 0 6px var(--accent-success-glow));
+        }
+
+        .node-circle.state-red {
+            stroke: var(--accent-danger);
+            fill: #2b1717;
+            filter: drop-shadow(0 0 10px var(--accent-danger));
+            animation: shake 0.3s;
+        }
+
+        /* Edge States */
+        .edge-path.active {
+            stroke: var(--accent-warning);
+            stroke-width: 3.5;
+        }
+
+        .edge-path.backedge {
+            stroke: var(--accent-danger);
+            stroke-width: 4;
+            stroke-dasharray: 6, 4;
+            animation: dash 1s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { filter: drop-shadow(0 0 4px var(--accent-warning-glow)); }
+            50% { filter: drop-shadow(0 0 10px var(--accent-warning)); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* STATS PANEL */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-badge {
+            align-self: flex-start;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-idle {
+            background: rgba(148, 163, 184, 0.1);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .badge-running {
+            background: rgba(99, 102, 241, 0.1);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            animation: pulse-opacity 1.5s infinite;
+        }
+
+        .badge-paused {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fde047;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-done {
+            background: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-cycle {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes pulse-opacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* TOPO-SPECIFIC STATE TRACKER & RESULT PANELS */
+        .topo-details-grid {
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            gap: 1rem;
+        }
+
+        .details-panel {
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .details-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.4rem;
+        }
+
+        /* DFS CHIPS GRID */
+        .dfs-tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+        }
+
+        .tracker-chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tracker-chip.white {
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .tracker-chip.grey {
+            background: var(--accent-warning-glow);
+            border-color: var(--accent-warning);
+            color: var(--accent-warning);
+        }
+
+        .tracker-chip.black {
+            background: var(--accent-success-glow);
+            border-color: var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .tracker-chip.red {
+            background: var(--accent-danger-glow);
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        .chip-state {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* RESULT ORDER TAPE */
+        .result-tape {
+            background: #090d16;
+            border: 1px dashed var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-height: 50px;
+        }
+
+        .tape-node {
+            background: var(--accent-success-glow);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--accent-success-glow);
+            animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .tape-arrow {
+            color: var(--text-muted);
+            font-weight: 700;
+            user-select: none;
+        }
+
+        /* MODALS & OVERLAYS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        .modal-overlay.open .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* COMPARE MODAL SPECIFICS */
+        .modal-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0.5rem;
+            padding: 0.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-tab-btn {
+            background: transparent;
+            border: none;
+            flex: 1;
+            padding: 0.6rem 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .modal-tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-tab-btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+
+        .modal-tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-tab-content.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* BENCHMARK BARS styling */
+        .benchmark-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.5rem 0;
+        }
+
+        .benchmark-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .benchmark-algo-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        .benchmark-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-grow: 1;
+        }
+
+        .benchmark-bar-track {
+            height: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .benchmark-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, #a5b4fc 100%);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1);
+            border-radius: 0.25rem;
+        }
+
+        .benchmark-time {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 140px;
+            color: var(--text-primary);
+        }
+
+        /* COMPLEXITY & PROPERTIES TABLES */
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-table th {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+        }
+
+        /* Colors for Complexity limits */
+        .cell-efficient {
+            background: rgba(16, 185, 129, 0.08);
+            color: #34d399 !important;
+            font-weight: 600;
+        }
+
+        .cell-medium {
+            background: rgba(245, 158, 11, 0.08);
+            color: #fbbf24 !important;
+            font-weight: 600;
+        }
+
+        .cell-expensive {
+            background: rgba(239, 68, 68, 0.08);
+            color: #f87171 !important;
+            font-weight: 600;
+        }
+
+        /* RATINGS TAB styling */
+        .rating-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .rating-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .rating-card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .rating-bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .rating-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .rating-item-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .rating-item-label span {
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .rating-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .rating-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .rating-fill.speed { background: var(--accent); }
+        .rating-fill.memory { background: var(--accent-success); }
+        .rating-fill.simplicity { background: var(--accent-warning); }
+        .rating-fill.utility { background: var(--accent-pink); }
+
+        /* ACADEMIC CERTIFICATE MODAL SPECIFICS */
+        .certificate-frame {
+            border: 6px double #d97706; /* Golden border */
+            padding: 2rem;
+            background: #0f172a;
+            background-image: radial-gradient(circle at center, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .cert-university {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #fbbf24;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .cert-location {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+        }
+
+        .cert-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+        }
+
+        .cert-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 1.5rem;
+        }
+
+        .cert-details {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .cert-students-table {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 2rem auto;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .cert-students-table th {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.4rem 0.8rem;
+            color: #fbbf24;
+            text-align: left;
+        }
+
+        .cert-students-table td {
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
+            color: white;
+        }
+
+        .cert-sign-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4rem;
+            width: 100%;
+            max-width: 550px;
+            margin-top: 1rem;
+        }
+
+        .cert-sign-line {
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .cert-sign-line strong {
+            color: white;
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        /* ALERT NOTIFICATION */
+        .alert-banner {
+            position: absolute;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 50;
+            background: rgba(239, 68, 68, 0.9);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--accent-danger);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .alert-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* FOOTER */
+        footer {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: var(--glass-blur);
+            border-top: 1px solid var(--border-color);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* RESPONSIVE LAYOUT */
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: visible;
+            }
+
+            aside {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: auto;
+                overflow: visible;
+            }
+
+            main {
+                height: auto;
+                overflow: visible;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .topo-details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ALERT BANNER -->
+    <div id="alert-banner" class="alert-banner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span id="alert-message">Cycle Detected! Topological Sort Aborted.</span>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-logo-group">
+            <div class="header-logo-icon">SV</div>
+            <div class="header-title-group">
+                <h1>Algorithm Visualizer</h1>
+                <p>Sorting Performance & DFS Topological Ordering</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline-indigo" id="btn-cert">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+                About Project
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR CONTROLS -->
+        <aside>
+            <!-- GLOBAL NAVIGATION BUTTON -->
+            <button class="btn btn-primary" id="btn-compare" style="width: 100%;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                ⚡ Compare All 5 Algorithms
+            </button>
+
+            <!-- ARRAY SORT CONTROLS -->
+            <div id="controls-bar" class="sidebar-section">
+                <h3 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><bar-chart-2><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></bar-chart-2></svg>
+                    Array Sort Settings
+                </h3>
+                <div class="control-group">
+                    <div class="input-label-group">
+                        <label for="select-algo">Algorithm</label>
+                        <select id="select-algo">
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="selection">Selection Sort</option>
+                            <option value="merge">Merge Sort</option>
+                            <option value="quick">Quick Sort (Lomuto)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-label-group">
+                        <label for="slider-size">Array Size <span id="val-size">40</span></label>
+                        <input type="range" id="slider-size" min="10" max="100" value="40">
+                    </div>
+
+                    <div class="input-label-group">
+                        <label for="slider-speed-bar">Speed Level <span id="val-speed-bar">3</span></label>
+                        <input type="range" id="slider-speed-bar" min="1" max="5" value="3">
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button class="btn" id="btn-gen-array">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                            Generate New Array
+                        </button>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.35rem;">
+                            <button class="btn btn-primary" id="btn-start-sort">Start Sort</button>
+                            <button class="btn" id="btn-pause-sort" disabled>Pause</button>
+                            <button class="btn btn-danger" id="btn-stop-sort" disabled>Stop</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPO SORT CONTROLS -->
+            <div id="controls-topo" class="sidebar-section" style="display: none;">
+                <h3 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="22"></line></svg>
+                    DAG Sort Settings
+                </h3>
+                <div class="control-group">
+                    <div class="input-label-group">
+                        <label for="slider-nodes">Graph Nodes <span id="val-nodes">8</span></label>
+                        <input type="range" id="slider-nodes" min="5" max="12" value="8">
+                    </div>
+
+                    <div class="input-label-group">
+                        <label for="slider-speed-topo">Speed Level <span id="val-speed-topo">3</span></label>
+                        <input type="range" id="slider-speed-topo" min="1" max="5" value="3">
+                    </div>
+
+                    <label class="toggle-container">
+                        <input type="checkbox" id="toggle-cycles" class="toggle-checkbox">
+                        Allow Cycles (Force Back-Edge)
+                    </label>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+                        <button class="btn" id="btn-gen-graph">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                            Generate New Graph
+                        </button>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.35rem;">
+                            <button class="btn btn-primary" id="btn-start-topo">Run DFS</button>
+                            <button class="btn btn-danger" id="btn-stop-topo" disabled>Stop</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEVELOPER META (SIDEBAR BOTTOM) -->
+            <div style="margin-top: auto; font-size: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 1rem; color: var(--text-secondary);">
+                <p><strong>Developer:</strong> Ayush Jaiswal</p>
+                <p><strong>Tech Stack:</strong> HTML5, CSS3, JS (ES6+), SVG</p>
+                <p><strong>GitHub:</strong> <a href="https://github.com/Ayushjaiswal001" target="_blank" style="color: var(--accent); text-decoration: none;">@Ayushjaiswal001</a></p>
+            </div>
+        </aside>
+
+        <!-- VIEWPORT MAIN CONTAINER -->
+        <main>
+            <!-- MODE NAVIGATION BAR -->
+            <nav class="mode-nav">
+                <button class="tab-btn active" id="tab-bar-mode">📊 Array Sorting Visualizer</button>
+                <button class="tab-btn" id="tab-topo-mode">🕸️ DFS Topological Sort</button>
+            </nav>
+
+            <!-- CANVAS & STATISTICS VIEWPORT -->
+            <div class="canvas-container">
+                
+                <!-- SECTION 1: ARRAY SORTING -->
+                <div id="section-bar" class="view-section active">
+                    <!-- GRAPH DISPLAY PORT -->
+                    <div class="bars-viewport" id="bars-viewport"></div>
+
+                    <!-- STATISTICS ROW -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-title">Comparisons</span>
+                            <span class="stat-value" id="stat-bar-comparisons">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-title">Swaps / Writes</span>
+                            <span class="stat-value" id="stat-bar-swaps">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-title">Elapsed Time</span>
+                            <span class="stat-value" id="stat-bar-time">0 ms</span>
+                        </div>
+                        <div class="stat-card" style="justify-content: center;">
+                            <span class="stat-title" style="margin-bottom: 0.35rem;">Status</span>
+                            <span id="badge-bar-status" class="stat-badge badge-idle">Idle</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: TOPOLOGICAL SORT -->
+                <div id="section-topo" class="view-section">
+                    <!-- SVG GRAPH DISPLAY -->
+                    <div class="graph-viewport">
+                        <svg id="topo-svg">
+                            <defs>
+                                <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b" />
+                                </marker>
+                                <marker id="arrow-active" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" />
+                                </marker>
+                                <marker id="arrow-back" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ef4444" />
+                                </marker>
+                            </defs>
+                            <g id="edges-group"></g>
+                            <g id="nodes-group"></g>
+                        </svg>
+                    </div>
+
+                    <!-- GRAPH STATE & RESULTS PANEL -->
+                    <div class="topo-details-grid">
+                        <!-- STATE PANEL -->
+                        <div class="details-panel">
+                            <span class="details-title">DFS State Tracker</span>
+                            <div class="dfs-tracker-grid" id="tracker-grid"></div>
+                        </div>
+
+                        <!-- RESULT STACK ORDER -->
+                        <div class="details-panel">
+                            <span class="details-title">Topological Sort Result</span>
+                            <div class="result-tape" id="result-tape">
+                                <span style="color: var(--text-muted);">Nodes will accumulate here as they finish...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATISTICS ROW -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-title">Nodes Finished</span>
+                            <span class="stat-value" id="stat-topo-nodes">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-title">Back-Edges (Cycles)</span>
+                            <span class="stat-value" id="stat-topo-cycles">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-title">Elapsed Time</span>
+                            <span class="stat-value" id="stat-topo-time">0 ms</span>
+                        </div>
+                        <div class="stat-card" style="justify-content: center;">
+                            <span class="stat-title" style="margin-bottom: 0.35rem;">Status</span>
+                            <span id="badge-topo-status" class="stat-badge badge-idle">Idle</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div>
+            Algorithm Visualizer &bull; <strong>Portfolio Project</strong>
+        </div>
+        <div>
+            Built by Ayush Jaiswal &copy; 2026
+        </div>
+    </footer>
+
+    <!-- MODAL: PROJECT INFO -->
+    <div class="modal-overlay" id="modal-cert">
+        <div class="modal-card" style="max-width: 650px;">
+            <div class="modal-header">
+                <h2>Project Information</h2>
+                <button class="modal-close" onclick="closeModal('modal-cert')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="certificate-frame" style="border-color: var(--accent);">
+                    <div class="cert-university" style="color: var(--accent);">ALGORITHM VISUALIZER</div>
+                    <div class="cert-location" style="color: var(--text-secondary); margin-bottom: 1rem;">Sorting & Graph Traversal Engine</div>
+                    <div class="cert-title" style="font-size: 1.5rem; letter-spacing: 0px; margin-bottom: 1rem;">PROJECT OVERVIEW</div>
+                    
+                    <div class="cert-details" style="font-size: 0.85rem; text-align: left; line-height: 1.5; color: var(--text-primary); max-width: 100%; margin-bottom: 1.5rem;">
+                        This application is a high-fidelity interactive visualizer built to demonstrate the runtime characteristics, time complexities, and behavioral models of 5 key computer science algorithms:
+                        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; color: var(--text-secondary);">
+                            <li><strong>Bubble Sort:</strong> Simple sorting utilizing adjacent comparisons and early-exit checks.</li>
+                            <li><strong>Selection Sort:</strong> Scans subsegments for minimum elements and swaps them in-place.</li>
+                            <li><strong>Merge Sort:</strong> Visualizes the recursive divide-and-conquer segmentation process.</li>
+                            <li><strong>Quick Sort:</strong> Animates pivot choices and Lomuto partitioning segments.</li>
+                            <li><strong>Topological Sort:</strong> Walks a Directed Acyclic Graph (DAG) using a three-color DFS recursion model with integrated cycle detection.</li>
+                        </ul>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; width: 100%; text-align: left; font-size: 0.8rem; color: var(--text-secondary);">
+                        <p style="margin-bottom: 0.35rem;"><strong style="color: white;">Developer:</strong> Ayush Jaiswal</p>
+                        <p style="margin-bottom: 0.35rem;"><strong style="color: white;">Technology Stack:</strong> HTML5, CSS3, Vanilla JS, SVG</p>
+                        <p><strong style="color: white;">Source Code:</strong> <a href="https://github.com/Ayushjaiswal001/sorting-graph-visualizer" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 600;">GitHub Repository &rarr;</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DASHBOARD -->
+    <div class="modal-overlay" id="modal-dashboard">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>⚡ Algorithm Comparison Dashboard</h2>
+                <button class="modal-close" onclick="closeModal('modal-dashboard')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- MODAL TABS -->
+                <div class="modal-tabs">
+                    <button class="modal-tab-btn active" onclick="switchModalTab('tab-speed')">⚡ Speed Benchmark</button>
+                    <button class="modal-tab-btn" onclick="switchModalTab('tab-complexity')">📊 Complexity Table</button>
+                    <button class="modal-tab-btn" onclick="switchModalTab('tab-properties')">⚙️ Properties</button>
+                    <button class="modal-tab-btn" onclick="switchModalTab('tab-ratings')">⭐️ Overall Ratings</button>
+                </div>
+
+                <!-- TAB 1: BENCHMARK -->
+                <div id="tab-speed" class="modal-tab-content active">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.85rem; color:var(--text-secondary)">Runs algorithms synchronously on a clone of the current active array of size (<strong id="bench-size-label">40</strong>).</span>
+                        <button class="btn btn-primary" onclick="runBenchmark()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 12a11 11 0 1 1-22 0 11 11 0 0 1 22 0z"></path><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                            Run Benchmark
+                        </button>
+                    </div>
+
+                    <div class="benchmark-list" id="benchmark-results">
+                        <div class="benchmark-row">
+                            <span class="benchmark-algo-name">Bubble Sort</span>
+                            <div class="benchmark-bar-wrapper">
+                                <div class="benchmark-bar-track">
+                                    <div class="benchmark-bar-fill" id="bench-bar-bubble"></div>
+                                </div>
+                                <span class="benchmark-time" id="bench-time-bubble">Ready</span>
+                            </div>
+                        </div>
+                        <div class="benchmark-row">
+                            <span class="benchmark-algo-name">Selection Sort</span>
+                            <div class="benchmark-bar-wrapper">
+                                <div class="benchmark-bar-track">
+                                    <div class="benchmark-bar-fill" id="bench-bar-selection"></div>
+                                </div>
+                                <span class="benchmark-time" id="bench-time-selection">Ready</span>
+                            </div>
+                        </div>
+                        <div class="benchmark-row">
+                            <span class="benchmark-algo-name">Merge Sort</span>
+                            <div class="benchmark-bar-wrapper">
+                                <div class="benchmark-bar-track">
+                                    <div class="benchmark-bar-fill" id="bench-bar-merge"></div>
+                                </div>
+                                <span class="benchmark-time" id="bench-time-merge">Ready</span>
+                            </div>
+                        </div>
+                        <div class="benchmark-row">
+                            <span class="benchmark-algo-name">Quick Sort</span>
+                            <div class="benchmark-bar-wrapper">
+                                <div class="benchmark-bar-track">
+                                    <div class="benchmark-bar-fill" id="bench-bar-quick"></div>
+                                </div>
+                                <span class="benchmark-time" id="bench-time-quick">Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: COMPLEXITY TABLE -->
+                <div id="tab-complexity" class="modal-tab-content">
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Best Case</th>
+                                <th>Average Case</th>
+                                <th>Worst Case</th>
+                                <th>Space Complexity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Bubble Sort</td>
+                                <td class="cell-efficient">O(N)</td>
+                                <td class="cell-expensive">O(N²)</td>
+                                <td class="cell-expensive">O(N²)</td>
+                                <td class="cell-efficient">O(1) (In-Place)</td>
+                            </tr>
+                            <tr>
+                                <td>Selection Sort</td>
+                                <td class="cell-expensive">O(N²)</td>
+                                <td class="cell-expensive">O(N²)</td>
+                                <td class="cell-expensive">O(N²)</td>
+                                <td class="cell-efficient">O(1) (In-Place)</td>
+                            </tr>
+                            <tr>
+                                <td>Merge Sort</td>
+                                <td class="cell-medium">O(N log N)</td>
+                                <td class="cell-medium">O(N log N)</td>
+                                <td class="cell-medium">O(N log N)</td>
+                                <td class="cell-expensive">O(N) (Extra Array)</td>
+                            </tr>
+                            <tr>
+                                <td>Quick Sort</td>
+                                <td class="cell-medium">O(N log N)</td>
+                                <td class="cell-medium">O(N log N)</td>
+                                <td class="cell-expensive">O(N²) (Pivot Bias)</td>
+                                <td class="cell-medium">O(log N) (Stack)</td>
+                            </tr>
+                            <tr>
+                                <td>Topological Sort (DFS)</td>
+                                <td class="cell-efficient">O(V + E)</td>
+                                <td class="cell-efficient">O(V + E)</td>
+                                <td class="cell-efficient">O(V + E)</td>
+                                <td class="cell-medium">O(V) (Visited Stack)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TAB 3: PROPERTIES TABLE -->
+                <div id="tab-properties" class="modal-tab-content">
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Paradigm</th>
+                                <th>Stable?</th>
+                                <th>In-Place?</th>
+                                <th>Recursive?</th>
+                                <th>Best Real-World Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Bubble Sort</td>
+                                <td>Brute Force</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td style="color:var(--accent-danger)">No</td>
+                                <td>Nearly sorted list detection & educational visualizations.</td>
+                            </tr>
+                            <tr>
+                                <td>Selection Sort</td>
+                                <td>Brute Force / Comparison</td>
+                                <td style="color:var(--accent-danger)">No</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td style="color:var(--accent-danger)">No</td>
+                                <td>Embedded systems minimizing writes to flash memory.</td>
+                            </tr>
+                            <tr>
+                                <td>Merge Sort</td>
+                                <td>Divide and Conquer</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td style="color:var(--accent-danger)">No</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td>Stable sorting on external datasets / large files.</td>
+                            </tr>
+                            <tr>
+                                <td>Quick Sort</td>
+                                <td>Divide and Conquer</td>
+                                <td style="color:var(--accent-danger)">No</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td>In-memory sorting databases, STL std::sort() hybrid.</td>
+                            </tr>
+                            <tr>
+                                <td>Topological Sort</td>
+                                <td>Graph Traversal DFS</td>
+                                <td>N/A</td>
+                                <td>N/A</td>
+                                <td style="color:var(--accent-success)">Yes</td>
+                                <td>Package dependency resolution, compilers, build systems.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TAB 4: RATINGS -->
+                <div id="tab-ratings" class="modal-tab-content">
+                    <div class="rating-grid">
+                        <div class="rating-card">
+                            <span class="rating-card-title">Bubble & Selection Sort</span>
+                            <div class="rating-bar-group">
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical Speed <span>2 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill speed" style="width: 20%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Memory Efficiency <span>10 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill memory" style="width: 100%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Coding Simplicity <span>10 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill simplicity" style="width: 100%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical System Utility <span>1 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill utility" style="width: 10%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rating-card">
+                            <span class="rating-card-title">Merge Sort</span>
+                            <div class="rating-bar-group">
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical Speed <span>8 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill speed" style="width: 80%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Memory Efficiency <span>4 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill memory" style="width: 40%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Coding Simplicity <span>6 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill simplicity" style="width: 60%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical System Utility <span>8 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill utility" style="width: 80%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rating-card">
+                            <span class="rating-card-title">Quick Sort</span>
+                            <div class="rating-bar-group">
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical Speed <span>9.5 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill speed" style="width: 95%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Memory Efficiency <span>8 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill memory" style="width: 80%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Coding Simplicity <span>7 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill simplicity" style="width: 70%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical System Utility <span>9 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill utility" style="width: 90%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rating-card">
+                            <span class="rating-card-title">DFS Topological Sort</span>
+                            <div class="rating-bar-group">
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical Speed <span>9.5 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill speed" style="width: 95%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Memory Efficiency <span>8.5 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill memory" style="width: 85%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Coding Simplicity <span>7.5 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill simplicity" style="width: 75%"></div></div>
+                                </div>
+                                <div class="rating-item">
+                                    <div class="rating-item-label">Practical System Utility <span>10 / 10</span></div>
+                                    <div class="rating-track"><div class="rating-fill utility" style="width: 100%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // GLOBAL APP STATE
+        let activeMode = 'bar'; // 'bar' or 'topo'
+        let array = [];
+        let running = false;
+        let isPaused = false;
+        let stopFlag = false;
+
+        // Statistics
+        let comparisons = 0;
+        let swaps = 0;
+        let startTime = 0;
+        let timerInterval = null;
+
+        // Graph State
+        let V = 8;
+        let nodes = [];
+        let edges = [];
+        let adj = [];
+        let graphColors = [];
+        let finishStack = [];
+        let cycleDetected = false;
+
+        // ANIMATION DELAYS (ms) per speed level (1 to 5)
+        const delayConfig = {
+            1: 600,
+            2: 300,
+            3: 100,
+            4: 25,
+            5: 3
+        };
+
+        // DOM ELEMENTS
+        const barsViewport = document.getElementById('bars-viewport');
+        const selectAlgo = document.getElementById('select-algo');
+        const sliderSize = document.getElementById('slider-size');
+        const valSize = document.getElementById('val-size');
+        const sliderSpeedBar = document.getElementById('slider-speed-bar');
+        const valSpeedBar = document.getElementById('val-speed-bar');
+        
+        const sliderNodes = document.getElementById('slider-nodes');
+        const valNodes = document.getElementById('val-nodes');
+        const sliderSpeedTopo = document.getElementById('slider-speed-topo');
+        const valSpeedTopo = document.getElementById('val-speed-topo');
+        const toggleCycles = document.getElementById('toggle-cycles');
+
+        const btnStartSort = document.getElementById('btn-start-sort');
+        const btnPauseSort = document.getElementById('btn-pause-sort');
+        const btnStopSort = document.getElementById('btn-stop-sort');
+        const btnGenArray = document.getElementById('btn-gen-array');
+
+        const btnStartTopo = document.getElementById('btn-start-topo');
+        const btnStopTopo = document.getElementById('btn-stop-topo');
+        const btnGenGraph = document.getElementById('btn-gen-graph');
+
+        const tabBarModeBtn = document.getElementById('tab-bar-mode');
+        const tabTopoModeBtn = document.getElementById('tab-topo-mode');
+
+        const sectionBar = document.getElementById('section-bar');
+        const sectionTopo = document.getElementById('section-topo');
+        const controlsBar = document.getElementById('controls-bar');
+        const controlsTopo = document.getElementById('controls-topo');
+
+        const statBarComparisons = document.getElementById('stat-bar-comparisons');
+        const statBarSwaps = document.getElementById('stat-bar-swaps');
+        const statBarTime = document.getElementById('stat-bar-time');
+        const badgeBarStatus = document.getElementById('badge-bar-status');
+
+        const statTopoNodes = document.getElementById('stat-topo-nodes');
+        const statTopoCycles = document.getElementById('stat-topo-cycles');
+        const statTopoTime = document.getElementById('stat-topo-time');
+        const badgeTopoStatus = document.getElementById('badge-topo-status');
+
+        const trackerGrid = document.getElementById('tracker-grid');
+        const resultTape = document.getElementById('result-tape');
+        const alertBanner = document.getElementById('alert-banner');
+        const alertMessage = document.getElementById('alert-message');
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            // Tab Switching
+            tabBarModeBtn.addEventListener('click', () => switchMode('bar'));
+            tabTopoModeBtn.addEventListener('click', () => switchMode('topo'));
+
+            // Slider Listeners
+            sliderSize.addEventListener('input', () => {
+                valSize.innerText = sliderSize.value;
+                if (!running) generateArray();
+            });
+            sliderSpeedBar.addEventListener('input', () => {
+                valSpeedBar.innerText = sliderSpeedBar.value;
+            });
+            sliderNodes.addEventListener('input', () => {
+                valNodes.innerText = sliderNodes.value;
+                if (!running) generateGraph();
+            });
+            sliderSpeedTopo.addEventListener('input', () => {
+                valSpeedTopo.innerText = sliderSpeedTopo.value;
+            });
+
+            // Action Listeners
+            btnGenArray.addEventListener('click', generateArray);
+            btnStartSort.addEventListener('click', startSorting);
+            btnPauseSort.addEventListener('click', togglePauseSorting);
+            btnStopSort.addEventListener('click', stopSorting);
+
+            btnGenGraph.addEventListener('click', generateGraph);
+            btnStartTopo.addEventListener('click', startTopologicalSort);
+            btnStopTopo.addEventListener('click', stopTopologicalSort);
+
+            // Modals
+            document.getElementById('btn-cert').addEventListener('click', () => openModal('modal-cert'));
+            document.getElementById('btn-compare').addEventListener('click', () => openModal('modal-dashboard'));
+
+            // Generate initial state
+            generateArray();
+            generateGraph();
+        }
+
+        // MODE SWITCHER
+        function switchMode(mode) {
+            if (running) {
+                alert("Please stop or wait for the current algorithm to finish before switching sections.");
+                return;
+            }
+            activeMode = mode;
+            if (mode === 'bar') {
+                tabBarModeBtn.classList.add('active');
+                tabTopoModeBtn.classList.remove('active');
+                sectionBar.classList.add('active');
+                sectionTopo.classList.remove('active');
+                controlsBar.style.display = 'block';
+                controlsTopo.style.display = 'none';
+            } else {
+                tabBarModeBtn.classList.remove('active');
+                tabTopoModeBtn.classList.add('active');
+                sectionBar.classList.remove('active');
+                sectionTopo.classList.add('active');
+                controlsBar.style.display = 'none';
+                controlsTopo.style.display = 'block';
+            }
+        }
+
+        // SLEEP HELPER
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // Get delay based on speed slider
+        function getDelay() {
+            let speed = (activeMode === 'bar') ? sliderSpeedBar.value : sliderSpeedTopo.value;
+            return delayConfig[speed] || 100;
+        }
+
+        async function checkPauseAndSleep() {
+            while (isPaused && running) {
+                await sleep(100);
+            }
+            if (stopFlag) return;
+            await sleep(getDelay());
+        }
+
+        // TIMER FUNCTIONS
+        function startTimer(type) {
+            startTime = performance.now();
+            let element = (type === 'bar') ? statBarTime : statTopoTime;
+            timerInterval = setInterval(() => {
+                let diff = performance.now() - startTime;
+                element.innerText = `${Math.floor(diff)} ms`;
+            }, 50);
+        }
+
+        function stopTimer(type) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            // Record final precise time
+            let diff = performance.now() - startTime;
+            let element = (type === 'bar') ? statBarTime : statTopoTime;
+            element.innerText = `${diff.toFixed(1)} ms`;
+        }
+
+        function resetTimer(type) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            let element = (type === 'bar') ? statBarTime : statTopoTime;
+            element.innerText = '0 ms';
+        }
+
+        /* -----------------------------------------
+           ARRAY SORTING IMPLEMENTATION
+        ----------------------------------------- */
+        function generateArray() {
+            if (running) return;
+            resetTimer('bar');
+            comparisons = 0;
+            swaps = 0;
+            updateBarStats();
+            updateBarStatus('idle');
+
+            let size = parseInt(sliderSize.value);
+            array = [];
+            for (let i = 0; i < size; i++) {
+                array.push(Math.floor(Math.random() * 90) + 10); // [10, 99]
+            }
+
+            renderBars();
+        }
+
+        function renderBars() {
+            barsViewport.innerHTML = '';
+            let size = array.length;
+            array.forEach((val, idx) => {
+                const bar = document.createElement('div');
+                bar.classList.add('bar');
+                bar.id = `bar-${idx}`;
+                bar.style.height = `${val}%`;
+
+                // Add text label inside bar
+                const label = document.createElement('span');
+                label.classList.add('bar-label');
+                label.innerText = val;
+                
+                bar.appendChild(label);
+                barsViewport.appendChild(bar);
+            });
+        }
+
+        function updateBarStats() {
+            statBarComparisons.innerText = comparisons;
+            statBarSwaps.innerText = swaps;
+        }
+
+        function updateBarStatus(state) {
+            badgeBarStatus.className = 'stat-badge';
+            if (state === 'idle') {
+                badgeBarStatus.innerText = 'Idle';
+                badgeBarStatus.classList.add('badge-idle');
+            } else if (state === 'running') {
+                badgeBarStatus.innerText = 'Running';
+                badgeBarStatus.classList.add('badge-running');
+            } else if (state === 'paused') {
+                badgeBarStatus.innerText = 'Paused';
+                badgeBarStatus.classList.add('badge-paused');
+            } else if (state === 'done') {
+                badgeBarStatus.innerText = 'Completed';
+                badgeBarStatus.classList.add('badge-done');
+            } else if (state === 'stopped') {
+                badgeBarStatus.innerText = 'Stopped';
+                badgeBarStatus.classList.add('badge-idle');
+            }
+        }
+
+        // HIGHLIGHTING HELPERS
+        function highlight(idx1, idx2, type) {
+            let b1 = document.getElementById(`bar-${idx1}`);
+            let b2 = document.getElementById(`bar-${idx2}`);
+            if (b1) b1.classList.add(type);
+            if (b2) b2.classList.add(type);
+        }
+
+        function unhighlight(idx1, idx2) {
+            let b1 = document.getElementById(`bar-${idx1}`);
+            let b2 = document.getElementById(`bar-${idx2}`);
+            if (b1) {
+                b1.classList.remove('comparing', 'swapping', 'pivot');
+            }
+            if (b2) {
+                b2.classList.remove('comparing', 'swapping', 'pivot');
+            }
+        }
+
+        function markSorted(idx) {
+            let b = document.getElementById(`bar-${idx}`);
+            if (b) {
+                b.className = 'bar sorted';
+            }
+        }
+
+        function swap(idx1, idx2) {
+            let temp = array[idx1];
+            array[idx1] = array[idx2];
+            array[idx2] = temp;
+
+            let b1 = document.getElementById(`bar-${idx1}`);
+            let b2 = document.getElementById(`bar-${idx2}`);
+
+            if (b1 && b2) {
+                let h1 = b1.style.height;
+                let t1 = b1.querySelector('.bar-label').innerText;
+
+                b1.style.height = b2.style.height;
+                b1.querySelector('.bar-label').innerText = b2.querySelector('.bar-label').innerText;
+
+                b2.style.height = h1;
+                b2.querySelector('.bar-label').innerText = t1;
+            }
+        }
+
+        function updateBarHeight(idx, val) {
+            let b = document.getElementById(`bar-${idx}`);
+            if (b) {
+                b.style.height = `${val}%`;
+                b.querySelector('.bar-label').innerText = val;
+            }
+        }
+
+        // ALGORITHMS ASYNC TRIGGER
+        async function startSorting() {
+            if (running) return;
+            running = true;
+            isPaused = false;
+            stopFlag = false;
+            comparisons = 0;
+            swaps = 0;
+
+            // Lock inputs
+            btnStartSort.disabled = true;
+            btnGenArray.disabled = true;
+            sliderSize.disabled = true;
+            btnPauseSort.disabled = false;
+            btnStopSort.disabled = false;
+            
+            updateBarStats();
+            updateBarStatus('running');
+            startTimer('bar');
+
+            // Reset visual states of all bars to neutral
+            for (let i = 0; i < array.length; i++) {
+                let b = document.getElementById(`bar-${i}`);
+                if (b) b.className = 'bar';
+            }
+
+            let algo = selectAlgo.value;
+            try {
+                if (algo === 'bubble') {
+                    await bubbleSort();
+                } else if (algo === 'selection') {
+                    await selectionSort();
+                } else if (algo === 'merge') {
+                    await mergeSort(0, array.length - 1);
+                } else if (algo === 'quick') {
+                    await quickSort(0, array.length - 1);
+                }
+
+                if (!stopFlag) {
+                    // Mark all sorted
+                    for (let i = 0; i < array.length; i++) {
+                        markSorted(i);
+                    }
+                    updateBarStatus('done');
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                stopTimer('bar');
+                running = false;
+                isPaused = false;
+                
+                // Unlock inputs
+                btnStartSort.disabled = false;
+                btnGenArray.disabled = false;
+                sliderSize.disabled = false;
+                btnPauseSort.disabled = true;
+                btnPauseSort.innerText = 'Pause';
+                btnStopSort.disabled = true;
+            }
+        }
+
+        function togglePauseSorting() {
+            if (!running) return;
+            isPaused = !isPaused;
+            if (isPaused) {
+                btnPauseSort.innerText = 'Resume';
+                updateBarStatus('paused');
+            } else {
+                btnPauseSort.innerText = 'Pause';
+                updateBarStatus('running');
+            }
+        }
+
+        function stopSorting() {
+            if (!running) return;
+            stopFlag = true;
+            isPaused = false;
+            updateBarStatus('stopped');
+        }
+
+        /* Bubble Sort */
+        async function bubbleSort() {
+            let n = array.length;
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                for (let j = 0; j < n - i - 1; j++) {
+                    if (stopFlag) return;
+                    highlight(j, j + 1, 'comparing');
+                    comparisons++;
+                    updateBarStats();
+                    await checkPauseAndSleep();
+
+                    if (array[j] > array[j + 1]) {
+                        highlight(j, j + 1, 'swapping');
+                        swaps++;
+                        updateBarStats();
+                        swap(j, j + 1);
+                        swapped = true;
+                        await checkPauseAndSleep();
+                    }
+                    unhighlight(j, j + 1);
+                }
+                markSorted(n - i - 1);
+                if (!swapped) break;
+            }
+        }
+
+        /* Selection Sort */
+        async function selectionSort() {
+            let n = array.length;
+            for (let i = 0; i < n; i++) {
+                let minIdx = i;
+                highlight(minIdx, minIdx, 'pivot');
+                for (let j = i + 1; j < n; j++) {
+                    if (stopFlag) return;
+                    highlight(j, j, 'comparing');
+                    comparisons++;
+                    updateBarStats();
+                    await checkPauseAndSleep();
+
+                    if (array[j] < array[minIdx]) {
+                        unhighlight(minIdx);
+                        minIdx = j;
+                        highlight(minIdx, minIdx, 'pivot');
+                    } else {
+                        unhighlight(j);
+                    }
+                }
+                if (minIdx !== i) {
+                    highlight(i, minIdx, 'swapping');
+                    swaps++;
+                    updateBarStats();
+                    swap(i, minIdx);
+                    await checkPauseAndSleep();
+                    unhighlight(minIdx);
+                }
+                markSorted(i);
+            }
+        }
+
+        /* Merge Sort */
+        async function mergeSort(l, r) {
+            if (l < r) {
+                let m = Math.floor((l + r) / 2);
+                await mergeSort(l, m);
+                if (stopFlag) return;
+                await mergeSort(m + 1, r);
+                if (stopFlag) return;
+                await merge(l, m, r);
+            }
+        }
+
+        async function merge(l, m, r) {
+            let n1 = m - l + 1;
+            let n2 = r - m;
+
+            let L = [];
+            let R = [];
+
+            for (let i = 0; i < n1; i++) L[i] = array[l + i];
+            for (let j = 0; j < n2; j++) R[j] = array[m + 1 + j];
+
+            let i = 0, j = 0, k = l;
+
+            while (i < n1 && j < n2) {
+                if (stopFlag) return;
+                highlight(l + i, m + 1 + j, 'comparing');
+                comparisons++;
+                updateBarStats();
+                await checkPauseAndSleep();
+
+                if (L[i] <= R[j]) {
+                    array[k] = L[i];
+                    highlight(k, k, 'swapping');
+                    swaps++;
+                    updateBarStats();
+                    updateBarHeight(k, L[i]);
+                    await checkPauseAndSleep();
+                    unhighlight(k);
+                    i++;
+                } else {
+                    array[k] = R[j];
+                    highlight(k, k, 'swapping');
+                    swaps++;
+                    updateBarStats();
+                    updateBarHeight(k, R[j]);
+                    await checkPauseAndSleep();
+                    unhighlight(k);
+                    j++;
+                }
+                unhighlight(l + i, m + 1 + j);
+                if (l === 0 && r === array.length - 1) {
+                    markSorted(k);
+                }
+                k++;
+            }
+
+            while (i < n1) {
+                if (stopFlag) return;
+                array[k] = L[i];
+                highlight(k, k, 'swapping');
+                swaps++;
+                updateBarStats();
+                updateBarHeight(k, L[i]);
+                await checkPauseAndSleep();
+                unhighlight(k);
+                if (l === 0 && r === array.length - 1) {
+                    markSorted(k);
+                }
+                i++;
+                k++;
+            }
+
+            while (j < n2) {
+                if (stopFlag) return;
+                array[k] = R[j];
+                highlight(k, k, 'swapping');
+                swaps++;
+                updateBarStats();
+                updateBarHeight(k, R[j]);
+                await checkPauseAndSleep();
+                unhighlight(k);
+                if (l === 0 && r === array.length - 1) {
+                    markSorted(k);
+                }
+                j++;
+                k++;
+            }
+
+            // Segment color marking
+            for (let x = l; x <= r; x++) {
+                markSorted(x);
+            }
+        }
+
+        /* Quick Sort */
+        async function quickSort(low, high) {
+            if (low < high) {
+                let pi = await partition(low, high);
+                if (stopFlag) return;
+                await quickSort(low, pi - 1);
+                if (stopFlag) return;
+                await quickSort(pi + 1, high);
+            } else if (low === high) {
+                markSorted(low);
+            }
+        }
+
+        async function partition(low, high) {
+            let pivot = array[high];
+            highlight(high, high, 'pivot');
+            let i = low - 1;
+
+            for (let j = low; j < high; j++) {
+                if (stopFlag) return;
+                highlight(j, j, 'comparing');
+                comparisons++;
+                updateBarStats();
+                await checkPauseAndSleep();
+
+                if (array[j] < pivot) {
+                    i++;
+                    highlight(i, j, 'swapping');
+                    swaps++;
+                    updateBarStats();
+                    swap(i, j);
+                    await checkPauseAndSleep();
+                    unhighlight(i, j);
+                } else {
+                    unhighlight(j);
+                }
+            }
+            highlight(i + 1, high, 'swapping');
+            swaps++;
+            updateBarStats();
+            swap(i + 1, high);
+            await checkPauseAndSleep();
+            unhighlight(i + 1, high);
+            markSorted(i + 1);
+
+            return i + 1;
+        }
+
+        /* -----------------------------------------
+           GRAPH & DFS TOPOLOGICAL SORT
+        ----------------------------------------- */
+        function generateGraph() {
+            if (running) return;
+            resetTimer('topo');
+            cycleDetected = false;
+            statTopoCycles.innerText = 0;
+            statTopoNodes.innerText = '0 / ' + sliderNodes.value;
+            updateTopoStatus('idle');
+            resultTape.innerHTML = '<span style="color: var(--text-muted);">Nodes will accumulate here as they finish...</span>';
+            hideAlert();
+
+            V = parseInt(sliderNodes.value);
+            nodes = [];
+            edges = [];
+            adj = Array(V).fill(null).map(() => []);
+            graphColors = Array(V).fill('WHITE');
+            finishStack = [];
+
+            // Two-row grid coordinates
+            const cols = Math.ceil(V / 2);
+            // Dynamic width calc inside viewport (default width 800)
+            const xSpacing = 800 / (cols + 1);
+            
+            for (let i = 0; i < V; i++) {
+                let row = i % 2;
+                let col = Math.floor(i / 2);
+                let x = xSpacing * (col + 0.75) + (row * 35);
+                let y = (row === 0) ? 110 : 290;
+                
+                nodes.push({
+                    id: i,
+                    label: String.fromCharCode(65 + i),
+                    x: x,
+                    y: y
+                });
+            }
+
+            // Generate Directed Acyclic Edges (u < v ensures acyclic)
+            for (let u = 0; u < V; u++) {
+                for (let v = u + 1; v < V; v++) {
+                    // Staggered probabilities to keep graph looking clean
+                    let d = v - u;
+                    let prob = 0.5 / d;
+                    if (Math.random() < prob || (d === 1 && Math.random() < 0.75)) {
+                        addEdge(u, v);
+                    }
+                }
+            }
+
+            // Force Cycle option
+            if (toggleCycles.checked && V >= 3) {
+                // Find a valid back edge to form a loop.
+                // E.g., we choose from node V-1 (or high node) to node 0 or 1
+                let from = V - 1;
+                let to = 0;
+                // Add the edge and adj entry
+                edges.push({ from: from, to: to, active: false, backEdge: false });
+                adj[from].push(to);
+            }
+
+            renderGraph();
+            renderTrackerGrid();
+        }
+
+        function addEdge(u, v) {
+            edges.push({ from: u, to: v, active: false, backEdge: false });
+            adj[u].push(v);
+        }
+
+        // Math to shorten edge segments so they don't cover circles and arrowheads
+        function getShortenedLine(x1, y1, x2, y2, rSource = 20, rTarget = 20) {
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist === 0) return { x1, y1, x2, y2 };
+
+            let markerOffset = 6; // Space for arrow marker
+            let startRatio = rSource / dist;
+            let endRatio = (rTarget + markerOffset) / dist;
+
+            return {
+                x1: x1 + dx * startRatio,
+                y1: y1 + dy * startRatio,
+                x2: x2 - dx * endRatio,
+                y2: y2 - dy * endRatio
+            };
+        }
+
+        function renderGraph() {
+            const edgesGroup = document.getElementById('edges-group');
+            const nodesGroup = document.getElementById('nodes-group');
+
+            edgesGroup.innerHTML = '';
+            nodesGroup.innerHTML = '';
+
+            // Draw Edges
+            edges.forEach((edge, idx) => {
+                let uNode = nodes[edge.from];
+                let vNode = nodes[edge.to];
+                let coords = getShortenedLine(uNode.x, uNode.y, vNode.x, vNode.y);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', coords.x1);
+                line.setAttribute('y1', coords.y1);
+                line.setAttribute('x2', coords.x2);
+                line.setAttribute('y2', coords.y2);
+                line.id = `edge-${edge.from}-${edge.to}`;
+                
+                line.setAttribute('class', 'edge-path');
+                if (edge.backEdge) {
+                    line.classList.add('backedge');
+                    line.setAttribute('marker-end', 'url(#arrow-back)');
+                } else if (edge.active) {
+                    line.classList.add('active');
+                    line.setAttribute('marker-end', 'url(#arrow-active)');
+                } else {
+                    line.setAttribute('marker-end', 'url(#arrow)');
+                }
+
+                edgesGroup.appendChild(line);
+            });
+
+            // Draw Nodes
+            nodes.forEach((node, idx) => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.id = `node-group-${node.id}`;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', '20');
+                circle.id = `node-${node.id}`;
+
+                // Determine node state class
+                let stateClass = 'state-white';
+                let col = graphColors[node.id];
+                if (col === 'GREY') stateClass = 'state-grey';
+                if (col === 'BLACK') stateClass = 'state-black';
+                if (col === 'RED') stateClass = 'state-red';
+                circle.setAttribute('class', `node-circle ${stateClass}`);
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y);
+                text.setAttribute('class', 'node-text');
+                text.textContent = node.label;
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                nodesGroup.appendChild(g);
+            });
+        }
+
+        function renderTrackerGrid() {
+            trackerGrid.innerHTML = '';
+            nodes.forEach(node => {
+                const chip = document.createElement('div');
+                chip.id = `chip-${node.id}`;
+                chip.className = 'tracker-chip white';
+
+                const label = document.createElement('span');
+                label.className = 'chip-label';
+                label.innerText = node.label;
+
+                const stateSym = document.createElement('span');
+                stateSym.className = 'chip-state';
+                stateSym.innerText = '○';
+
+                chip.appendChild(label);
+                chip.appendChild(stateSym);
+                trackerGrid.appendChild(chip);
+            });
+        }
+
+        function updateNodeVisual(u, color) {
+            graphColors[u] = color;
+            
+            // SVG Node update
+            let circle = document.getElementById(`node-${u}`);
+            if (circle) {
+                circle.className.baseVal = `node-circle state-${color.toLowerCase()}`;
+            }
+
+            // Tracker Chip update
+            let chip = document.getElementById(`chip-${u}`);
+            if (chip) {
+                chip.className = `tracker-chip ${color.toLowerCase()}`;
+                let sym = chip.querySelector('.chip-state');
+                if (color === 'WHITE') sym.innerText = '○';
+                if (color === 'GREY') sym.innerText = '▷';
+                if (color === 'BLACK') sym.innerText = '✓';
+                if (color === 'RED') sym.innerText = '✗';
+            }
+        }
+
+        function highlightEdge(u, v, state) {
+            let edgeObj = edges.find(e => e.from === u && e.to === v);
+            if (!edgeObj) return;
+
+            if (state === 'backEdge') {
+                edgeObj.backEdge = true;
+                edgeObj.active = false;
+            } else {
+                edgeObj.active = state;
+                edgeObj.backEdge = false;
+            }
+
+            // Redraw edge in SVG
+            let line = document.getElementById(`edge-${u}-${v}`);
+            if (line) {
+                line.className.baseVal = 'edge-path';
+                if (edgeObj.backEdge) {
+                    line.classList.add('backedge');
+                    line.setAttribute('marker-end', 'url(#arrow-back)');
+                } else if (edgeObj.active) {
+                    line.classList.add('active');
+                    line.setAttribute('marker-end', 'url(#arrow-active)');
+                } else {
+                    line.setAttribute('marker-end', 'url(#arrow)');
+                }
+            }
+        }
+
+        function updateFinishStackVisual() {
+            resultTape.innerHTML = '';
+            
+            // Topological Sort order is the reverse of finishStack
+            let topoOrder = [...finishStack].reverse();
+            statTopoNodes.innerText = `${finishStack.length} / ${V}`;
+
+            if (topoOrder.length === 0) {
+                resultTape.innerHTML = '<span style="color: var(--text-muted);">Nodes will accumulate here...</span>';
+                return;
+            }
+
+            topoOrder.forEach((nodeId, idx) => {
+                const nodeChip = document.createElement('div');
+                nodeChip.className = 'tape-node';
+                nodeChip.innerText = nodes[nodeId].label;
+
+                resultTape.appendChild(nodeChip);
+
+                if (idx < topoOrder.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'tape-arrow';
+                    arrow.innerHTML = '&rarr;';
+                    resultTape.appendChild(arrow);
+                }
+            });
+        }
+
+        function updateTopoStatus(state) {
+            badgeTopoStatus.className = 'stat-badge';
+            if (state === 'idle') {
+                badgeTopoStatus.innerText = 'Idle';
+                badgeTopoStatus.classList.add('badge-idle');
+            } else if (state === 'running') {
+                badgeTopoStatus.innerText = 'Running';
+                badgeTopoStatus.classList.add('badge-running');
+            } else if (state === 'done') {
+                badgeTopoStatus.innerText = 'Completed';
+                badgeTopoStatus.classList.add('badge-done');
+            } else if (state === 'cycle') {
+                badgeTopoStatus.innerText = 'Cycle Warn';
+                badgeTopoStatus.classList.add('badge-cycle');
+            } else if (state === 'stopped') {
+                badgeTopoStatus.innerText = 'Stopped';
+                badgeTopoStatus.classList.add('badge-idle');
+            }
+        }
+
+        // TRIGGER DFS TOPO SORT
+        async function startTopologicalSort() {
+            if (running) return;
+            running = true;
+            stopFlag = false;
+            cycleDetected = false;
+            finishStack = [];
+            
+            // UI locks
+            btnStartTopo.disabled = true;
+            btnGenGraph.disabled = true;
+            sliderNodes.disabled = true;
+            toggleCycles.disabled = true;
+            btnStopTopo.disabled = false;
+
+            updateTopoStatus('running');
+            statTopoCycles.innerText = 0;
+            hideAlert();
+
+            // Reset node & edge states
+            graphColors.fill('WHITE');
+            edges.forEach(e => { e.active = false; e.backEdge = false; });
+            renderGraph();
+            renderTrackerGrid();
+            updateFinishStackVisual();
+
+            startTimer('topo');
+
+            try {
+                for (let i = 0; i < V; i++) {
+                    if (graphColors[i] === 'WHITE') {
+                        await dfsVisit(i);
+                        if (cycleDetected || stopFlag) break;
+                    }
+                }
+
+                if (!cycleDetected && !stopFlag) {
+                    updateTopoStatus('done');
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                stopTimer('topo');
+                running = false;
+
+                // Unlock
+                btnStartTopo.disabled = false;
+                btnGenGraph.disabled = false;
+                sliderNodes.disabled = false;
+                toggleCycles.disabled = false;
+                btnStopTopo.disabled = true;
+            }
+        }
+
+        async function dfsVisit(u) {
+            if (cycleDetected || stopFlag) return;
+
+            // Mark node u GREY
+            updateNodeVisual(u, 'GREY');
+            await checkPauseAndSleep();
+
+            // Traverse adjacent edges
+            let neighbors = adj[u];
+            for (let i = 0; i < neighbors.length; i++) {
+                let v = neighbors[i];
+                if (cycleDetected || stopFlag) return;
+
+                // Highlight edge
+                highlightEdge(u, v, true);
+                await checkPauseAndSleep();
+
+                if (graphColors[v] === 'GREY') {
+                    // Back-Edge cycle found!
+                    cycleDetected = true;
+                    statTopoCycles.innerText = 1;
+                    highlightEdge(u, v, 'backEdge');
+                    updateNodeVisual(u, 'RED');
+                    updateNodeVisual(v, 'RED');
+                    updateTopoStatus('cycle');
+                    showAlert(`Cycle Detected: Back-edge found from ${nodes[u].label} to ancestor ${nodes[v].label}! Topological sort impossible.`);
+                    return;
+                } else if (graphColors[v] === 'WHITE') {
+                    await dfsVisit(v);
+                }
+
+                if (!cycleDetected) {
+                    highlightEdge(u, v, false);
+                    await checkPauseAndSleep();
+                }
+            }
+
+            if (cycleDetected || stopFlag) return;
+
+            // Mark node u BLACK, push to finish stack
+            updateNodeVisual(u, 'BLACK');
+            finishStack.push(u);
+            updateFinishStackVisual();
+            await checkPauseAndSleep();
+        }
+
+        function stopTopologicalSort() {
+            if (!running) return;
+            stopFlag = true;
+            updateTopoStatus('stopped');
+        }
+
+        function showAlert(msg) {
+            alertMessage.innerText = msg;
+            alertBanner.classList.add('show');
+            // Hide automatically after 6 seconds
+            setTimeout(hideAlert, 6000);
+        }
+
+        function hideAlert() {
+            alertBanner.classList.remove('show');
+        }
+
+        /* -----------------------------------------
+           MODAL & DASHBOARD BENCHMARK SYSTEM
+        ----------------------------------------- */
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+            if (id === 'modal-dashboard') {
+                document.getElementById('bench-size-label').innerText = array.length;
+                resetBenchmarkBars();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function switchModalTab(tabId) {
+            // Tab button styles
+            const btns = document.querySelectorAll('.modal-tab-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Tab contents
+            const contents = document.querySelectorAll('.modal-tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function resetBenchmarkBars() {
+            document.getElementById('bench-bar-bubble').style.width = '0%';
+            document.getElementById('bench-time-bubble').innerText = 'Ready';
+            document.getElementById('bench-bar-selection').style.width = '0%';
+            document.getElementById('bench-time-selection').innerText = 'Ready';
+            document.getElementById('bench-bar-merge').style.width = '0%';
+            document.getElementById('bench-time-merge').innerText = 'Ready';
+            document.getElementById('bench-bar-quick').style.width = '0%';
+            document.getElementById('bench-time-quick').innerText = 'Ready';
+        }
+
+        // BENCHMARKING CODES (SYNC SORTS ON CLONES)
+        function runBenchmark() {
+            resetBenchmarkBars();
+            let arrClone = [...array];
+            
+            // 1. Bubble Sort Benchmark
+            let t0 = performance.now();
+            let op1 = bubbleSortSync([...arrClone]);
+            let t1 = performance.now();
+            let timeBubble = t1 - t0;
+
+            // 2. Selection Sort Benchmark
+            t0 = performance.now();
+            let op2 = selectionSortSync([...arrClone]);
+            let t1_sel = performance.now();
+            let timeSelection = t1_sel - t0;
+
+            // 3. Merge Sort Benchmark
+            t0 = performance.now();
+            let op3 = { comps: 0, swaps: 0 };
+            mergeSortSync([...arrClone], op3);
+            let t1_mg = performance.now();
+            let timeMerge = t1_mg - t0;
+
+            // 4. Quick Sort Benchmark
+            t0 = performance.now();
+            let op4 = { comps: 0, swaps: 0 };
+            quickSortSync([...arrClone], 0, arrClone.length - 1, op4);
+            let t1_qk = performance.now();
+            let timeQuick = t1_qk - t0;
+
+            // Normalize bar fill width
+            let maxTime = Math.max(timeBubble, timeSelection, timeMerge, timeQuick, 0.0001);
+
+            // Animate bar fills and display values
+            setTimeout(() => {
+                updateBenchRow('bubble', timeBubble, op1.comps, op1.swaps, maxTime);
+                updateBenchRow('selection', timeSelection, op2.comps, op2.swaps, maxTime);
+                updateBenchRow('merge', timeMerge, op3.comps, op3.swaps, maxTime);
+                updateBenchRow('quick', timeQuick, op4.comps, op4.swaps, maxTime);
+            }, 100);
+        }
+
+        function updateBenchRow(id, time, comps, swaps, maxTime) {
+            let percentage = (time / maxTime) * 100;
+            // minimum 3% width for visibility
+            percentage = Math.max(percentage, 3);
+            
+            let fill = document.getElementById(`bench-bar-${id}`);
+            let timeLabel = document.getElementById(`bench-time-${id}`);
+
+            fill.style.width = `${percentage}%`;
+            timeLabel.innerHTML = `${time.toFixed(3)} ms <br><small style="color:var(--text-secondary); font-size:0.7rem;">C: ${comps} | S: ${swaps}</small>`;
+        }
+
+        /* Benchmark Helper Sorting Functions */
+        function bubbleSortSync(arr) {
+            let comps = 0, swaps = 0;
+            let n = arr.length;
+            for (let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                for (let j = 0; j < n - i - 1; j++) {
+                    comps++;
+                    if (arr[j] > arr[j + 1]) {
+                        let temp = arr[j];
+                        arr[j] = arr[j + 1];
+                        arr[j + 1] = temp;
+                        swaps++;
+                        swapped = true;
+                    }
+                }
+                if (!swapped) break;
+            }
+            return { comps, swaps };
+        }
+
+        function selectionSortSync(arr) {
+            let comps = 0, swaps = 0;
+            let n = arr.length;
+            for (let i = 0; i < n; i++) {
+                let min = i;
+                for (let j = i + 1; j < n; j++) {
+                    comps++;
+                    if (arr[j] < arr[min]) {
+                        min = j;
+                    }
+                }
+                if (min !== i) {
+                    let temp = arr[i];
+                    arr[i] = arr[min];
+                    arr[min] = temp;
+                    swaps++;
+                }
+            }
+            return { comps, swaps };
+        }
+
+        function mergeSortSync(arr, stats) {
+            if (arr.length <= 1) return arr;
+            let mid = Math.floor(arr.length / 2);
+            let left = mergeSortSync(arr.slice(0, mid), stats);
+            let right = mergeSortSync(arr.slice(mid), stats);
+            return mergeSync(left, right, stats);
+        }
+
+        function mergeSync(left, right, stats) {
+            let res = [];
+            let i = 0, j = 0;
+            while (i < left.length && j < right.length) {
+                stats.comps++;
+                if (left[i] <= right[j]) {
+                    res.push(left[i++]);
+                } else {
+                    res.push(right[j++]);
+                }
+                stats.swaps++;
+            }
+            while (i < left.length) { res.push(left[i++]); stats.swaps++; }
+            while (j < right.length) { res.push(right[j++]); stats.swaps++; }
+            return res;
+        }
+
+        function quickSortSync(arr, low, high, stats) {
+            if (low < high) {
+                let pi = partitionSync(arr, low, high, stats);
+                quickSortSync(arr, low, pi - 1, stats);
+                quickSortSync(arr, pi + 1, high, stats);
+            }
+        }
+
+        function partitionSync(arr, low, high, stats) {
+            let pivot = arr[high];
+            let i = low - 1;
+            for (let j = low; j < high; j++) {
+                stats.comps++;
+                if (arr[j] < pivot) {
+                    i++;
+                    let temp = arr[i];
+                    arr[i] = arr[j];
+                    arr[j] = temp;
+                    stats.swaps++;
+                }
+            }
+            let temp = arr[i + 1];
+            arr[i + 1] = arr[high];
+            arr[high] = temp;
+            stats.swaps++;
+            return i + 1;
+        }
+    </script>
+</body>
+</html>
